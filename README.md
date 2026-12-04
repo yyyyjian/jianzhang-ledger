@@ -28,11 +28,15 @@ npm run build
 
 ## 生成安卓 `.apk` 安装包
 
-### 方式一：GitHub Actions 云端一键打包（无需本机安装 Android Studio）
+### 方式一：GitHub Actions 云端一键打包与自动发版（无需本机安装 Android Studio）
 
-1. 将本项目推送到 GitHub 仓库（`main` 或 `master` 分支）。
-2. 打开仓库的 **Actions** -> **Build Android APK**（支持推送自动触发或手动点击 **Run workflow**）。
-3. 构建完成后，在产物（Artifacts）中下载 `jianzhang-debug-apk`，解压即可得到 `app-debug.apk` 安装到安卓手机。
+1. 将本项目推送到 GitHub 仓库（`main` 或 `master` 分支）后，Actions 会自动编译并生成构建产物。
+2. 如需直接发布到 GitHub **Releases** 供手机直接点击下载，只需打一个版本标签并推送：
+   ```bash
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+   工作流会自动编译并把 `jianzhang-v1.0.1.apk` 挂载到对应 Release 页面。
 
 ### 方式二：本机 Android Studio / Gradle 构建
 
