@@ -1,0 +1,17 @@
+{
+  "name": "简账",
+  "short_name": "简账",
+  "description": "简洁快捷的单机日常记账本",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
