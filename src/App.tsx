@@ -15,7 +15,16 @@ import {
   loadNativeBills,
   saveNativeBills,
 } from './store/nativeStorage';
+import {
+  loadWebIdbBills,
+  requestDurableWebStorage,
+  saveWebIdbBills,
+} from './store/webIdbStorage';
 import { setupNativeChrome } from './utils/nativeChrome';
+import {
+  registerOfflineServiceWorker,
+  setupViewportHeightSync,
+} from './utils/pwa';
 import { BillDetailView } from './components/BillDetailView';
 import { HistoryView } from './components/HistoryView';
 import { EmptyWelcomeView } from './components/EmptyWelcomeView';
@@ -46,17 +55,25 @@ export function App() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   useEffect(() => {
-    return setupNativeChrome();
+    registerOfflineServiceWorker();
+    if (!isNativeApp()) {
+      requestDurableWebStorage();
+    }
+    const cleanChrome = setupNativeChrome();
+    const cleanViewport = setupViewportHeightSync();
+    return () => {
+      cleanChrome();
+      cleanViewport();
+    };
   }, []);
 
   useEffect(() => {
-    if (!isNativeApp()) {
-      return;
-    }
-
     let cancelled = false;
     void (async () => {
-      const nativeBills = await loadNativeBills();
+      const backupBills = isNativeApp()
+        ? await loadNativeBills()
+        : await loadWebIdbBills();
+
       if (cancelled || hasUserMutatedRef.current) {
         if (!cancelled) {
           setIsHydratingNative(false);
@@ -64,18 +81,29 @@ export function App() {
         return;
       }
 
-      if (nativeBills !== null) {
-        setBills(nativeBills);
-        setActiveBillId((prev) =>
-          prev && nativeBills.some((bill) => bill.id === prev)
-            ? prev
-            : (nativeBills[0]?.id ?? null),
-        );
-        saveBills(nativeBills);
+      if (backupBills !== null) {
+        const localBills = loadBills();
+        if (localBills.length === 0 && backupBills.length > 0) {
+          setBills(backupBills);
+          setActiveBillId(backupBills[0]?.id ?? null);
+          saveBills(backupBills);
+        } else if (isNativeApp()) {
+          setBills(backupBills);
+          setActiveBillId((prev) =>
+            prev && backupBills.some((bill) => bill.id === prev)
+              ? prev
+              : (backupBills[0]?.id ?? null),
+          );
+          saveBills(backupBills);
+        }
       } else {
         const localBills = loadBills();
         if (localBills.length > 0) {
-          void saveNativeBills(localBills);
+          if (isNativeApp()) {
+            void saveNativeBills(localBills);
+          } else {
+            void saveWebIdbBills(localBills);
+          }
         }
       }
       setIsHydratingNative(false);
@@ -107,7 +135,11 @@ export function App() {
     hasUserMutatedRef.current = true;
     setBills(nextBills);
     saveBills(nextBills);
-    void saveNativeBills(nextBills);
+    if (isNativeApp()) {
+      void saveNativeBills(nextBills);
+    } else {
+      void saveWebIdbBills(nextBills);
+    }
   };
 
   const activeBill =

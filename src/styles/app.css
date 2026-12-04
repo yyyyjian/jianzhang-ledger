@@ -106,12 +106,13 @@ button {
 .app-shell {
   width: 100%;
   max-width: 520px;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   background: var(--bg-paper);
   position: relative;
+  overflow: hidden;
 }
 
 /* Top Navigation Bar */
@@ -234,6 +235,7 @@ button {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 4px 0 18px;
 }
@@ -430,6 +432,7 @@ button {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
 }
